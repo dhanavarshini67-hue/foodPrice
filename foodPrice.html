@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Price Trend and Inflation Analysis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='foodPrice.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <div id="loader" hidden><div class="cube"></div><p>loading analytics...</p></div>
+  <canvas id="particles"></canvas>
+  <div class="aurora"></div>
+  <aside id="sidebar">
+    <div class="brand"><span>🌾</span><b>FoodPrice<em>IQ</em></b></div>
+    <nav>
+      <button data-page="overview" title="Overview"><i>◈</i><span>Overview</span></button>
+      <button data-page="price" title="Price Analysis"><i>₹</i><span>Price Analysis</span></button>
+      <button data-page="inflation" title="Inflation Analysis"><i>↗</i><span>Inflation Analysis</span></button>
+      <button data-page="commodity" title="Commodity Analysis"><i>❖</i><span>Commodity Analysis</span></button>
+      <button data-page="regional" title="Regional Analysis"><i>⌖</i><span>Regional Analysis</span></button>
+      <button data-page="monthly" title="Monthly Trends"><i>◷</i><span>Monthly Trends</span></button>
+      <button data-page="explorer" title="Data Explorer"><i>▤</i><span>Data Explorer</span></button>
+      <button data-page="about" title="About Project"><i>ⓘ</i><span>About Project</span></button>
+    </nav>
+  </aside>
+  <main>
+    <div class="topbar">
+      <button id="toggle" class="btn" aria-label="Toggle menu">☰</button>
+      <div class="title"><h1>Food Price Trend and Inflation Analysis</h1><p id="section-name">Overview</p></div>
+      <button id="export-all" class="btn">⬇ Export charts</button>
+      <button id="print" class="btn">⎙ Print report</button>
+    </div>
+    <div class="disclaimer">⚠ This dashboard uses simulated educational data and does not represent verified official historical market prices.</div>
+    <div class="card filters" id="filters">
+      <label>Year<select id="f-year"></select></label>
+      <label>Month<select id="f-month"></select></label>
+      <label>State<select id="f-state"></select></label>
+      <label>City<select id="f-city"></select></label>
+      <label>Commodity<select id="f-commodity"></select></label>
+      <button id="apply" class="btn" style="background:linear-gradient(90deg,#FF4FD8,#FFC857);font-weight:600;color:#17061F">✓ Apply Filters</button>
+      <button id="reset" class="btn">↺ Reset Filters</button>
+    </div>
+    <div id="active" class="chips"></div>
+    <div id="message" hidden></div>
+    <section class="page" id="page-overview">
+    <div id="kpis" class="kpis"></div>
+    <h2 class="sub">Dynamic insights</h2>
+    <div id="insights" class="insights"></div>
+    <div class="grid">
+      <article class="card chart ">
+        <header><div><h3>Year-wise Food Price Comparison</h3><p>Average price, ₹/kg</p></div><button class="png" data-chart="yearly" title="Download PNG">⬇ PNG</button></header>
+        <div id="yearly" class="plot"></div>
+      </article>
+      <article class="card chart ">
+        <header><div><h3>Commodity Category Composition</h3><p>Share of filtered records; hover for average price</p></div><button class="png" data-chart="category" title="Download PNG">⬇ PNG</button></header>
+        <div id="category" class="plot"></div>
+      </article>
+    </div>
+    </section>
+    <section class="page" id="page-price">
+    <div class="card picker"><b>Compare commodities (up to 6)</b><div class="chips compare-chips"></div><select class="compare-add"></select></div>
+    <div class="grid">
+      <article class="card chart wide">
+        <header><div><h3>Monthly Food Price Trend</h3><p>Average price, ₹/kg</p></div><button class="png" data-chart="trend" title="Download PNG">⬇ PNG</button></header>
+        <div id="trend" class="plot"></div>
+      </article>
+      <article class="card chart wide">
+        <header><div><h3>Commodity Price Range</h3><p>Mean of Min, Avg and Max price, top 10</p></div><button class="png" data-chart="range" title="Download PNG">⬇ PNG</button></header>
+        <div id="range" class="plot"></div>
+      </article>
+      <article class="card chart wide">
+        <header><div><h3>Year-over-Year Price Growth</h3><p>% change on previous year, matched state and month</p></div><button class="png" data-chart="growth" title="Download PNG">⬇ PNG</button></header>
+        <div id="growth" class="plot"></div>
+      </article>
+    </div>
+    </section>
+    <section class="page" id="page-inflation">
+    <div class="grid">
+      <article class="card chart wide">
+        <header><div><h3>YoY Inflation Trend</h3><p>Mean of recorded YoY_Inflation, %</p></div><button class="png" data-chart="inflation" title="Download PNG">⬇ PNG</button></header>
+        <div id="inflation" class="plot"></div>
+      </article>
+      <article class="card chart wide">
+        <header><div><h3>Monthly Price Changes</h3><p>Mean of recorded MoM_Change, %</p></div><button class="png" data-chart="mom" title="Download PNG">⬇ PNG</button></header>
+        <div id="mom" class="plot"></div>
+      </article>
+      <article class="card chart ">
+        <header><div><h3>Price Index Trend</h3><p>Mean Price_Index</p></div><button class="png" data-chart="index" title="Download PNG">⬇ PNG</button></header>
+        <div id="index" class="plot"></div>
+      </article>
+      <article class="card chart ">
+        <header><div><h3>Top 10 Commodities by Inflation</h3><p>Like-for-like annual price growth</p></div><button class="png" data-chart="topinfl" title="Download PNG">⬇ PNG</button></header>
+        <div id="topinfl" class="plot"></div>
+      </article>
+    </div>
+    </section>
+    <section class="page" id="page-commodity">
+    <div class="grid">
+      <article class="card chart ">
+        <header><div><h3>Top 10 Most Expensive Commodities</h3><p>Average ₹/kg; highest highlighted</p></div><button class="png" data-chart="top" title="Download PNG">⬇ PNG</button></header>
+        <div id="top" class="plot"></div>
+      </article>
+      <article class="card chart ">
+        <header><div><h3>Monthly Price Volatility</h3><p>Coefficient of variation of monthly average, top 10</p></div><button class="png" data-chart="volatility" title="Download PNG">⬇ PNG</button></header>
+        <div id="volatility" class="plot"></div>
+      </article>
+      <article class="card chart wide tall">
+        <header><div><h3>Seasonal Price Heatmap</h3><p>100 = that commodity’s own average; brighter is costlier</p></div><button class="png" data-chart="heatmap" title="Download PNG">⬇ PNG</button></header>
+        <div id="heatmap" class="plot"></div>
+      </article>
+    </div>
+    </section>
+    <section class="page" id="page-regional">
+    <div class="grid">
+      <article class="card chart ">
+        <header><div><h3>State-wise Food Price Comparison</h3><p>Average ₹/kg</p></div><button class="png" data-chart="state" title="Download PNG">⬇ PNG</button></header>
+        <div id="state" class="plot"></div>
+      </article>
+      <article class="card chart ">
+        <header><div><h3>Market Comparison</h3><p>Average ₹/kg</p></div><button class="png" data-chart="market" title="Download PNG">⬇ PNG</button></header>
+        <div id="market" class="plot"></div>
+      </article>
+    </div>
+    </section>
+    <section class="page" id="page-monthly">
+    <div class="grid">
+      <article class="card chart wide tall">
+        <header><div><h3>3D Seasonal Surface</h3><p>Average price by year and month; drag to rotate</p></div><button class="png" data-chart="surface" title="Download PNG">⬇ PNG</button></header>
+        <div id="surface" class="plot"></div>
+      </article>
+    </div>
+    </section>
+    <section class="page" id="page-explorer">
+    <div class="card">
+      <div class="toolbar"><input id="search" type="search" placeholder="Search commodity, state, market…"><b id="total"></b><a id="download" class="btn">⬇ Download filtered CSV</a></div>
+      <div class="table-wrap"><table><thead></thead><tbody></tbody></table></div>
+      <div class="pager"><button id="prev" class="btn">‹ Prev</button><span id="pageinfo"></span><button id="next" class="btn">Next ›</button></div>
+    </div>
+    </section>
+    <section class="page" id="page-about">
+    <div class="card about">
+      <h3>About this project</h3>
+      <p>Food Price Trend and Inflation Analysis explores price and inflation patterns for 40 food commodities across 5 states, 2020–2025, using Python, Flask, Pandas, NumPy, JavaScript and Plotly.js.</p>
+      <h3>Method</h3>
+      <ul>
+        <li><b>Average price:</b> mean of Avg_Price over the filtered records.</li>
+        <li><b>Highest / lowest price:</b> highest and lowest commodity-level average.</li>
+        <li><b>YoY and MoM KPIs:</b> simple mean of the recorded columns; missing values are ignored, not zeroed.</li>
+        <li><b>Commodity inflation and growth:</b> average price against the previous year, matched on state, commodity and month.</li>
+        <li><b>Volatility:</b> standard deviation of monthly average price divided by its mean.</li>
+      </ul>
+      <h3>Data notes</h3>
+      <ul>
+        <li>All records are simulated. 2020 YoY_Inflation is described in the source column as an estimate.</li>
+        <li>Each state has one city and one market, so state, city and market comparisons match.</li>
+        <li>Category labels are shown exactly as in the CSV.</li>
+      </ul>
+    </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='foodPrice.js') }}"></script>
+</body>
+</html>
